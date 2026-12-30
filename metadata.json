@@ -1,0 +1,6 @@
+{
+  "name": "ScanRig",
+  "description": "Cross-platform hardware barcode and QR scan simulator for testing ERP systems on Windows, macOS, and Linux without physical scanners.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,21 @@
+# ScanRig
+
+> Offline, cross-platform QR and barcode hardware scanner simulator (Windows `.exe`, macOS `.dmg`, Linux `.AppImage`) with a VS Code Dark Modern UI and native OS-level keystroke injection.
+
+## Summary
+
+- Simulates USB HID barcode and QR scanner input into any focused desktop application (ERP, WMS, POS, browser, spreadsheet).
+- Windows uses a persistent Win32 `SendInput` (`KEYEVENTF_SCANCODE`) worker; macOS uses `osascript`; Linux uses `xdotool` / `ydotool`.
+- Configurable trigger interval, countdown, burst delay (`ms/key`), loop mode, terminator suffix (`Enter`, `Tab`, `CR+LF`, `None`), AIM prefix, and hardware beep sound.
+- Global `F9` start/stop hotkey, optional Minimize to Tray, single-instance lock, and full process-tree cleanup on window close.
+- Completely offline and local-only; zero API keys, telemetry, or external font requests.
+
+## Key Links
+
+- [README.md](README.md): Overview, screenshots, downloads, OS setup, and local build commands.
+- [AGENTS.md](AGENTS.md): Architecture, file map, invariants, and verification commands for AI coding agents.
+- [demo/](demo/): Original application screenshots; README-ready copies and filename mapping are documented in [docs/screenshots/README.md](docs/screenshots/README.md).
+- [docs/screenshots/](docs/screenshots/): Screenshots embedded in the README, with stable filenames for GitHub rendering.
+- [electron-main.cjs](electron-main.cjs): Electron main process, native OS input injectors, splash screen, and resource cleanup.
+- [src/App.tsx](src/App.tsx): React workbench UI and simulation engine.
+- [.github/workflows/build-portable.yml](.github/workflows/build-portable.yml): Automated cross-platform release workflow.

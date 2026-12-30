@@ -1,0 +1,112 @@
+name: Build & Release ScanRig Portable
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            script: dist:win
+            artifact: windows-portable
+            path: release/ScanRig-Portable.exe
+          - os: macos-latest
+            script: dist:mac
+            artifact: macos-dmg
+            path: release/*.dmg
+          - os: ubuntu-latest
+            script: dist:linux
+            artifact: linux-appimage
+            path: release/*.AppImage
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build portable package
+        run: npm run ${{ matrix.script }}
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.path }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Prepare release version & notes
+        id: meta
+        run: |
+          VERSION="v1.0.${{ github.run_number }}"
+          COMMIT_MSG=$(git log -1 --pretty=%s)
+          BUILD_DATE=$(date -u +"%Y-%m-%d %H:%M UTC")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          cat <<EOF > RELEASE_NOTES.md
+          ## ScanRig $VERSION
+
+          **Build date:** $BUILD_DATE
+          **Latest change:** $COMMIT_MSG
+
+          ### Included Portable Downloads
+          - **Windows:** \`ScanRig-Portable.exe\` — Single portable executable (no installer required)
+          - **macOS:** \`ScanRig-*.dmg\` — Desktop disk image
+          - **Linux:** \`ScanRig-*.AppImage\` — Portable AppImage executable
+
+          ### Highlights
+          - Register and manage QR codes and 1D barcodes (Code 128, EAN-13, UPC-A, Code 39, GS1-128)
+          - Automatic interval triggering with start countdown, loop mode, pause/resume, and optional beep
+          - Hardware-speed burst timing (default \`4 ms/key\`), terminator suffixes (\`Enter\`, \`Tab\`, \`CR+LF\`, \`None\`), and optional AIM prefixes (\`]Q1\`, \`]C0\`, \`]E0\`)
+          - Native OS-level input injection (Win32 \`SendInput\` scan codes on Windows, \`osascript\` on macOS, \`xdotool\`/\`ydotool\` on Linux)
+          - System-tray background operation and global **\`F9\`** Start/Stop hotkey
+          - Built-in Hardware Check receiver to verify burst cadence and terminator framing
+          - Fully local and offline — no accounts or API keys required
+
+          ### Quick OS Notes
+          - **Windows:** Launch \`ScanRig-Portable.exe\` directly. Run as Administrator if your target ERP runs elevated.
+          - **macOS:** Allow Accessibility access under *System Settings → Privacy & Security → Accessibility*.
+          - **Linux:** Install \`xdotool\` (X11) or \`ydotool\` (Wayland).
+          EOF
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.version }}
+          name: ScanRig ${{ steps.meta.outputs.version }}
+          body_path: RELEASE_NOTES.md
+          generate_release_notes: false
+          files: |
+            artifacts/ScanRig-Portable.exe
+            artifacts/*.dmg
+            artifacts/*.AppImage
