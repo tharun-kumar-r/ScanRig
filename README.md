@@ -59,7 +59,7 @@ The screenshots below are real captures from [`demo/`](demo/) and are also avail
 
 - **QR & Barcode Registry** — Register, label, toggle, edit, or delete QR codes and 1D barcodes (`Code 128`, `EAN-13`, `UPC-A`, `Code 39`, `GS1-128`), or manage lists directly via Bulk Import and `codes.json`.
 - **Interval Background Simulation** — Configure trigger interval (`ms`), start countdown (`s`), loop mode, pause/resume, and optional scanner beep sounds (`Zebra`, `Honeywell`, `Datalogic`, `Symbol`).
-- **Hardware-Accurate Keystroke Timing** — Emits consistent bursts (default `4 ms/key`) with configurable terminators (`Enter`, `Tab`, `CR+LF`, `None`) and optional AIM symbology prefixes.
+- **Hardware-Accurate Keystroke Timing** — Emits consistent bursts (default `4 ms/key`) with configurable terminators (`Enter`, `Tab`, `CR+LF`, `None`) and optional AIM symbology prefixes (disabled by default).
 - **Native OS-Level Injection**:
   - **Windows (`ScanRig-Portable.exe`)**: Persistent low-level **Win32 `SendInput` (`KEYEVENTF_SCANCODE`)** worker with `KEYEVENTF_UNICODE` fallback so target software detects genuine hardware input.
   - **macOS (`.dmg`)**: Native `osascript` System Events keyboard events.

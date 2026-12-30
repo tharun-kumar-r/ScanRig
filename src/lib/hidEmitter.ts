@@ -92,10 +92,6 @@ export async function emitHidKeystrokes(opts: EmitOptions): Promise<{ records: K
     }
   }
 
-  if (target) {
-    target.focus();
-  }
-
   const records: KeystrokeEventRecord[] = [];
   const startWall = performance.now();
   let lastWall = startWall;

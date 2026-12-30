@@ -22,7 +22,8 @@ import { BarcodePreview } from './components/BarcodePreview';
 import { VsCodeTitleBar } from './components/VsCodeTitleBar';
 
 const STORAGE_CODES = 'scanrig.simple.codes.v2';
-const STORAGE_CONFIG = 'scanrig.simple.config.v2';
+const STORAGE_CONFIG = 'scanrig.simple.config.v3';
+const LEGACY_STORAGE_CONFIG = 'scanrig.simple.config.v2';
 
 type EditorTab = 'simulator' | 'json';
 
@@ -92,13 +93,21 @@ function loadJson<T>(key: string, fallback: T): T {
   }
 }
 
+function loadConfig(): SimulationConfig {
+  const savedConfig = loadJson<Partial<SimulationConfig> | null>(STORAGE_CONFIG, null);
+  if (savedConfig) return { ...DEFAULT_CONFIG, ...savedConfig };
+
+  const legacyConfig = loadJson<Partial<SimulationConfig> | null>(LEGACY_STORAGE_CONFIG, null);
+  return legacyConfig
+    ? { ...DEFAULT_CONFIG, ...legacyConfig, includeAimId: false }
+    : DEFAULT_CONFIG;
+}
+
 export default function App() {
   const [codes, setCodes] = useState<RegisteredCode[]>(() =>
     loadJson<RegisteredCode[]>(STORAGE_CODES, DEFAULT_CODES)
   );
-  const [config, setConfig] = useState<SimulationConfig>(() =>
-    loadJson<SimulationConfig>(STORAGE_CONFIG, DEFAULT_CONFIG)
-  );
+  const [config, setConfig] = useState<SimulationConfig>(loadConfig);
   const [selectedId, setSelectedId] = useState<string>(() => codes[0]?.id || '');
   const [activeTab, setActiveTab] = useState<EditorTab>('simulator');
   const [showSidebar, setShowSidebar] = useState(true);
@@ -852,7 +861,7 @@ export default function App() {
                           onChange={(e) => setConfig({ ...config, includeAimId: e.target.checked })}
                           className="h-3.5 w-3.5 accent-[#0078D4]"
                         />
-                        AIM Prefix (]Q1 / ]C0)
+                        Optional AIM Prefix (]Q1 / ]C0)
                       </label>
                       <label className="inline-flex items-center gap-1.5 cursor-pointer">
                         <input
