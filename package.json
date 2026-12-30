@@ -13,9 +13,9 @@
     "clean": "rm -rf dist release server.js",
     "lint": "tsc --noEmit",
     "desktop": "npm run build && electron .",
-    "dist:win": "npm run build && electron-builder --win portable",
-    "dist:mac": "npm run build && electron-builder --mac dmg",
-    "dist:linux": "npm run build && electron-builder --linux AppImage"
+    "dist:win": "npm run build && electron-builder --win portable --publish never",
+    "dist:mac": "npm run build && electron-builder --mac dmg --publish never",
+    "dist:linux": "npm run build && electron-builder --linux AppImage --publish never"
   },
   "build": {
     "appId": "com.scanrig.simulator",

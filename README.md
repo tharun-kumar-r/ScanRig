@@ -6,6 +6,7 @@
   <p>Simulate real USB HID barcode and QR scanner input in the background on Windows, macOS, and Linux — no physical scanner or installer required.</p>
 
   <p>
+    <a href="https://github.com/tharun-kumar-r/ScanRig/releases/latest"><img src="https://img.shields.io/github/v/release/tharun-kumar-r/ScanRig?style=flat-square&label=Latest%20version" alt="Latest published version" /></a>
     <img src="https://img.shields.io/badge/Windows-Portable%20.exe-0078D4?style=flat-square" alt="Windows Portable EXE" />
     <img src="https://img.shields.io/badge/macOS-.dmg-333333?style=flat-square" alt="macOS DMG" />
     <img src="https://img.shields.io/badge/Linux-.AppImage-E95420?style=flat-square" alt="Linux AppImage" />
@@ -72,7 +73,7 @@ The screenshots below are real captures from [`demo/`](demo/) and are also avail
 
 ## Downloads
 
-Every push to `main` automatically builds and publishes a versioned release on the **[Releases](../../releases)** page:
+After all platform builds succeed, each push to `main` publishes a new versioned release (`v1.0.<run number>`) on the **[Releases](../../releases)** page. Download the latest Windows portable app directly: **[ScanRig-Portable.exe](https://github.com/tharun-kumar-r/ScanRig/releases/latest/download/ScanRig-Portable.exe)**.
 
 | Platform | Artifact | Format |
 | --- | --- | --- |

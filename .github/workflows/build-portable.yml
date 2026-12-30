@@ -38,7 +38,7 @@ jobs:
           node-version: 20
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build portable package
         run: npm run ${{ matrix.script }}
@@ -102,6 +102,7 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          token: ${{ github.token }}
           tag_name: ${{ steps.meta.outputs.version }}
           name: ScanRig ${{ steps.meta.outputs.version }}
           body_path: RELEASE_NOTES.md
