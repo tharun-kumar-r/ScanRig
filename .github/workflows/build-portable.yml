@@ -16,15 +16,12 @@ jobs:
         include:
           - os: windows-latest
             script: dist:win
-            artifact: windows-portable
             path: release/ScanRig-Portable.exe
           - os: macos-latest
             script: dist:mac
-            artifact: macos-dmg
             path: release/*.dmg
           - os: ubuntu-latest
             script: dist:linux
-            artifact: linux-appimage
             path: release/*.AppImage
 
     runs-on: ${{ matrix.os }}
@@ -43,41 +40,32 @@ jobs:
       - name: Build portable package
         run: npm run ${{ matrix.script }}
 
-      - name: Upload build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.artifact }}
-          path: ${{ matrix.path }}
-          if-no-files-found: error
-
-  release:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
-      - name: Download all platform artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-          merge-multiple: true
-
-      - name: Prepare release version & notes
-        id: meta
+      - name: Publish or update versioned GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: v1.0.${{ github.run_number }}
+          ASSET_PATTERN: ${{ matrix.path }}
         run: |
-          VERSION="v1.0.${{ github.run_number }}"
-          COMMIT_MSG=$(git log -1 --pretty=%s)
-          BUILD_DATE=$(date -u +"%Y-%m-%d %H:%M UTC")
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          set -eo pipefail
+          shopt -s nullglob
+          ASSETS=( $ASSET_PATTERN )
+          if [[ ${#ASSETS[@]} -ne 1 ]]; then
+            echo "Expected exactly one build asset for ${ASSET_PATTERN}; found ${#ASSETS[@]}." >&2
+            exit 1
+          fi
+          ASSET_PATH="${ASSETS[0]}"
 
-          cat <<EOF > RELEASE_NOTES.md
-          ## ScanRig $VERSION
+          RELEASE_NAME="ScanRig ${RELEASE_TAG}"
+          COMMIT_MSG="$(git log -1 --pretty=%s)"
+          BUILD_DATE="$(date -u +"%Y-%m-%d %H:%M UTC")"
+          cat > RELEASE_NOTES.md <<EOF
+          ## ScanRig ${RELEASE_TAG}
 
-          **Build date:** $BUILD_DATE
-          **Latest change:** $COMMIT_MSG
+          **Build date:** ${BUILD_DATE}
+          **Latest change:** ${COMMIT_MSG}
+
+          Platform assets are attached as each platform build completes.
 
           ### Included Portable Downloads
           - **Windows:** \`ScanRig-Portable.exe\` — Single portable executable (no installer required)
@@ -99,15 +87,18 @@ jobs:
           - **Linux:** Install \`xdotool\` (X11) or \`ydotool\` (Wayland).
           EOF
 
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          token: ${{ github.token }}
-          tag_name: ${{ steps.meta.outputs.version }}
-          name: ScanRig ${{ steps.meta.outputs.version }}
-          body_path: RELEASE_NOTES.md
-          generate_release_notes: false
-          files: |
-            artifacts/ScanRig-Portable.exe
-            artifacts/*.dmg
-            artifacts/*.AppImage
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$ASSET_PATH" --clobber
+          elif gh release create "$RELEASE_TAG" "$ASSET_PATH" --title "$RELEASE_NAME" --notes-file RELEASE_NOTES.md --target "$GITHUB_SHA"; then
+            echo "Created ${RELEASE_TAG} with ${ASSET_PATH}"
+          else
+            for attempt in {1..15}; do
+              if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+                gh release upload "$RELEASE_TAG" "$ASSET_PATH" --clobber
+                exit 0
+              fi
+              sleep 2
+            done
+            echo "Could not create or find release ${RELEASE_TAG}." >&2
+            exit 1
+          fi

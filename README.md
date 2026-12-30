@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="build/icon.png" alt="ScanRig Logo" width="96" height="96" />
+  <a href="https://github.com/tharun-kumar-r/ScanRig/blob/main/public/icon.png"><img src="https://github.com/tharun-kumar-r/ScanRig/raw/main/public/icon.png" alt="ScanRig Logo" width="96" height="96" /></a>
 
   <h1>ScanRig</h1>
   <p><strong>Cross-platform QR &amp; Barcode Hardware Scanner Simulator</strong></p>
